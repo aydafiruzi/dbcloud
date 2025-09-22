@@ -1,0 +1,1009 @@
+{% extends "base.html" %}
+
+{% block title %}سامانه پایگاه داده ابری | قدرتمندترین سرویس پایگاه داده ایران{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* فونت‌های فارسی */
+    @font-face {
+        font-family: 'Vazir';
+        src: url('{{ url_for('static', filename='fonts/Vazirmatn-Bold.woff2') }}') format('woff2');
+        font-weight: normal;
+        font-style: normal;
+    }
+    
+    body, h1, h2, h3, h4, h5, h6, p, span, a, button, input, select, textarea {
+        font-family: 'Vazir', Tahoma, Arial, sans-serif !important;
+    }
+    
+    /* نوار اطلاع‌رسانی بالای صفحه */
+    .announcement-bar {
+        background: linear-gradient(90deg, #3498db, #2980b9, #3498db);
+        color: white;
+        padding: 10px 0;
+        font-size: 14px;
+        background-size: 200% 100%;
+        animation: gradientMove 5s ease infinite;
+    }
+    
+    @keyframes gradientMove {
+        0% {background-position: 0% 50%;}
+        50% {background-position: 100% 50%;}
+        100% {background-position: 0% 50%;}
+    }
+    
+    /* بخش قهرمان (Hero) */
+    .hero-section {
+        background: linear-gradient(135deg, #1a237e, #283593, #303f9f);
+        color: white;
+        padding: 80px 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('{{ url_for('static', filename='img/pattern.svg') }}');
+        opacity: 0.1;
+    }
+    
+    /* کارت‌های ویژگی */
+    .feature-card {
+        border-radius: 10px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        height: 100%;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+    
+    .feature-icon {
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+    
+    /* بخش سفارش */
+    .order-section {
+        background-color: #f8f9fa;
+        padding: 60px 0;
+        position: relative;
+    }
+    
+    .order-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('{{ url_for('static', filename='img/dots.svg') }}');
+        opacity: 0.05;
+    }
+    
+    /* بخش مشتریان */
+    .clients-section {
+        padding: 60px 0;
+    }
+    
+    .client-logo {
+        height: 60px;
+        opacity: 0.7;
+        transition: all 0.3s ease;
+        filter: grayscale(100%);
+    }
+    
+    .client-logo:hover {
+        opacity: 1;
+        filter: grayscale(0%);
+    }
+    
+    /* بخش تعرفه‌ها */
+    .pricing-card {
+        border-radius: 10px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .pricing-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+    
+    .pricing-header {
+        padding: 20px;
+        color: white;
+    }
+    
+    .pricing-basic .pricing-header {
+        background: linear-gradient(135deg, #43a047, #2e7d32);
+    }
+    
+    .pricing-pro .pricing-header {
+        background: linear-gradient(135deg, #1976d2, #0d47a1);
+    }
+    
+    .pricing-enterprise .pricing-header {
+        background: linear-gradient(135deg, #7b1fa2, #4a148c);
+    }
+    
+    /* تب‌های پایگاه داده */
+    .nav-tabs .nav-link {
+        border: none;
+        border-radius: 5px 5px 0 0;
+        padding: 10px 20px;
+        font-weight: bold;
+    }
+    
+    .nav-tabs .nav-link.active {
+        border-bottom: 3px solid #3498db;
+    }
+    
+    /* دکمه‌ها */
+    .btn-gradient {
+        background: linear-gradient(90deg, #3498db, #2980b9);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+        background: linear-gradient(90deg, #2980b9, #3498db);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    /* اسلایدرها */
+    .form-range::-webkit-slider-thumb {
+        background: #3498db;
+    }
+    
+    .range-container {
+        margin-bottom: 20px;
+    }
+    
+    /* فوتر */
+    .footer {
+        background-color: #1a237e;
+        color: rgba(255,255,255,0.8);
+        padding: 60px 0 30px;
+    }
+    
+    .footer-heading {
+        color: white;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+    
+    .footer-link {
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .footer-link:hover {
+        color: white;
+        text-decoration: none;
+    }
+    
+    /* انیمیشن شمارش اعداد */
+    .counter-box {
+        text-align: center;
+        padding: 20px;
+    }
+    
+    .counter-number {
+        font-size: 36px;
+        font-weight: bold;
+        color: #3498db;
+        margin-bottom: 10px;
+    }
+    
+    .counter-text {
+        font-size: 16px;
+        color: #555;
+    }
+    
+    /* دکمه بازگشت به بالا */
+    .back-to-top {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #3498db;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        opacity: 0;
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+    
+    .back-to-top.show {
+        opacity: 1;
+    }
+    
+    .back-to-top:hover {
+        background: #2980b9;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- نوار اطلاع‌رسانی -->
+<div class="announcement-bar">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <i class="fas fa-bullhorn me-2"></i> 
+                <strong>خبر جدید:</strong> نسخه‌های جدید MongoDB 7.0 به سرویس‌های ما اضافه شد!
+            </div>
+            <div>
+                <a href="#pricing" class="text-white text-decoration-none">
+                    <i class="fas fa-tags me-1"></i> تخفیف ویژه: 20% تخفیف برای سفارش‌های جدید تا پایان ماه
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- بخش قهرمان (Hero) -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">پایگاه داده ابری قدرتمند، مقیاس‌پذیر و امن</h1>
+                <p class="lead mb-4">با سامانه پایگاه داده ابری، در کمتر از ۵ دقیقه صاحب یک پایگاه داده اختصاصی و قدرتمند شوید. بدون نیاز به دانش فنی پیچیده، از مزایای MariaDB و MongoDB بهره‌مند شوید.</p>
+                <div class="d-flex gap-3">
+                    <a href="#order-now" class="btn btn-light btn-lg px-4 py-2">
+                        <i class="fas fa-rocket me-2"></i> سفارش آنلاین
+                    </a>
+                    <a href="#features" class="btn btn-outline-light btn-lg px-4 py-2">
+                        <i class="fas fa-info-circle me-2"></i> ویژگی‌ها
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="{{ url_for('static', filename='img/hero-image.svg') }}" alt="پایگاه داده ابری" class="img-fluid">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- بخش آمار و ارقام -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="counter-box">
+                    <div class="counter-number" data-count="1500">0</div>
+                    <div class="counter-text">پایگاه داده فعال</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="counter-box">
+                    <div class="counter-number" data-count="99.9">0</div>
+                    <div class="counter-text">درصد آپ‌تایم</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="counter-box">
+                    <div class="counter-number" data-count="850">0</div>
+                    <div class="counter-text">مشتری فعال</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="counter-box">
+                    <div class="counter-number" data-count="24">0</div>
+                    <div class="counter-text">ساعته پشتیبانی</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- بخش ویژگی‌ها -->
+<section id="features" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">چرا سامانه پایگاه داده ابری ما را انتخاب کنید؟</h2>
+            <p class="lead text-muted">مزایای استفاده از سرویس پایگاه داده ابری ما</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon text-primary">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h4 class="card-title">راه‌اندازی سریع</h4>
+                        <p class="card-text">در کمتر از ۵ دقیقه صاحب یک پایگاه داده اختصاصی با تمام امکانات شوید.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon text-success">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4 class="card-title">امنیت پیشرفته</h4>
+                        <p class="card-text">از داده‌های شما با سیستم‌های امنیتی پیشرفته و بک‌آپ‌گیری خودکار محافظت می‌کنیم.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon text-danger">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4 class="card-title">مقیاس‌پذیری آسان</h4>
+                        <p class="card-text">با رشد کسب و کار شما، منابع پایگاه داده را به راحتی و بدون قطعی افزایش دهید.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon text-warning">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4 class="card-title">پشتیبانی ۲۴/۷</h4>
+                        <p class="card-text">تیم متخصص ما در تمام ساعات شبانه‌روز آماده پاسخگویی و رفع مشکلات احتمالی است.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon text-info">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <h4 class="card-title">زیرساخت ابری</h4>
+                        <p class="card-text">با استفاده از زیرساخت ابری مدرن، بالاترین سطح دسترس‌پذیری را تجربه کنید.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon text-primary">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <h4 class="card-title">مقرون به صرفه</h4>
+                        <p class="card-text">با قیمت‌های رقابتی و بدون هزینه‌های پنهان، صرفه‌جویی قابل توجهی در هزینه‌ها داشته باشید.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- بخش سفارش -->
+<section id="order-now" class="order-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">همین حالا سفارش دهید</h2>
+            <p class="lead text-muted">پایگاه داده مورد نیاز خود را در چند دقیقه راه‌اندازی کنید</p>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">سفارش پایگاه داده جدید</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- تب‌های انتخاب نوع پایگاه داده -->
+                        <ul class="nav nav-tabs mb-4" id="dbTypeTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="mariadb-tab" data-bs-toggle="tab" data-bs-target="#mariadb-panel" type="button" role="tab" aria-controls="mariadb-panel" aria-selected="true">
+                                    <img src="{{ url_for('static', filename='img/mariadb-logo.png') }}" alt="MariaDB" height="30" class="me-2">
+                                    MariaDB
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="mongodb-tab" data-bs-toggle="tab" data-bs-target="#mongodb-panel" type="button" role="tab" aria-controls="mongodb-panel" aria-selected="false">
+                                    <img src="{{ url_for('static', filename='img/mongodb-logo.png') }}" alt="MongoDB" height="30" class="me-2">
+                                    MongoDB
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <!-- محتوای تب‌ها -->
+                        <div class="tab-content" id="dbTypeTabContent">
+                            <!-- فرم MariaDB -->
+                            <div class="tab-pane fade show active" id="mariadb-panel" role="tabpanel" aria-labelledby="mariadb-tab">
+                                <form method="post" id="mariadbForm" action="{{ url_for('login') }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="db_type" value="mariadb">
+                                    <input type="hidden" name="redirect_after_login" value="order_database">
+                                    
+                                    <div class="mb-4">
+                                        <label for="mariadb_version" class="form-label">نسخه MariaDB:</label>
+                                        <select class="form-select" name="db_version" id="mariadb_version">
+                                            <option value="10.5">MariaDB 10.5</option>
+                                            <option value="10.6" selected>MariaDB 10.6</option>
+                                            <option value="10.11">MariaDB 10.11</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="form-label">حجم ذخیره‌سازی (GB):</label>
+                                        <div class="range-container">
+                                            <input type="range" class="form-range" id="mariadb_volume_size_range" min="10" max="500" step="10" value="50">
+                                            <div class="d-flex justify-content-between">
+                                                <span>10 GB</span>
+                                                <span id="mariadb_volume_size_display">50 GB</span>
+                                                <span>500 GB</span>
+                                            </div>
+                                            <input type="hidden" name="volume_size" id="mariadb_volume_size" value="50">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="form-label">حافظه (RAM):</label>
+                                        <div class="range-container">
+                                            <input type="range" class="form-range" id="mariadb_memory_range" min="1" max="64" step="1" value="4">
+                                            <div class="d-flex justify-content-between">
+                                                <span>1 GB</span>
+                                                <span id="mariadb_memory_display">4 GB</span>
+                                                <span>64 GB</span>
+                                            </div>
+                                            <input type="hidden" name="memory" id="mariadb_memory" value="4">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="form-label">تعداد هسته‌های پردازنده (vCPU):</label>
+                                        <div class="range-container">
+                                            <input type="range" class="form-range" id="mariadb_cpu_cores_range" min="1" max="16" step="1" value="2">
+                                            <div class="d-flex justify-content-between">
+                                                <span>1 هسته</span>
+                                                <span id="mariadb_cpu_cores_display">2 هسته</span>
+                                                <span>16 هسته</span>
+                                            </div>
+                                            <input type="hidden" name="cpu_cores" id="mariadb_cpu_cores" value="2">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card mb-4 bg-light">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h5 class="mb-0">قیمت ماهانه:</h5>
+                                                <h5 class="mb-0" id="mariadb_price_display">0 تومان</h5>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <button type="submit" class="btn btn-gradient btn-lg">
+                                            <i class="fas fa-database me-2"></i>
+                                            شروع سفارش
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <!-- فرم MongoDB -->
+                            <div class="tab-pane fade" id="mongodb-panel" role="tabpanel" aria-labelledby="mongodb-tab">
+                                <form method="post" id="mongodbForm" action="{{ url_for('login') }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="db_type" value="mongodb">
+                                    <input type="hidden" name="redirect_after_login" value="order_database">
+                                    
+                                    <div class="mb-4">
+                                        <label for="mongodb_version" class="form-label">نسخه MongoDB:</label>
+                                        <select class="form-select" name="db_version" id="mongodb_version">
+                                            <option value="6">MongoDB 6.0</option>
+                                            <option value="7" selected>MongoDB 7.0</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="form-label">حجم ذخیره‌سازی (GB):</label>
+                                        <div class="range-container">
+                                            <input type="range" class="form-range" id="mongodb_volume_size_range" min="10" max="1000" step="10" value="100">
+                                            <div class="d-flex justify-content-between">
+                                                <span>10 GB</span>
+                                                <span id="mongodb_volume_size_display">100 GB</span>
+                                                <span>1000 GB</span>
+                                            </div>
+                                            <input type="hidden" name="volume_size" id="mongodb_volume_size" value="100">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="form-label">حافظه (RAM):</label>
+                                        <div class="range-container">
+                                            <input type="range" class="form-range" id="mongodb_memory_range" min="2" max="128" step="2" value="8">
+                                            <div class="d-flex justify-content-between">
+                                                <span>2 GB</span>
+                                                <span id="mongodb_memory_display">8 GB</span>
+                                                <span>128 GB</span>
+                                            </div>
+                                            <input type="hidden" name="memory" id="mongodb_memory" value="8">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="form-label">تعداد هسته‌های پردازنده (vCPU):</label>
+                                        <div class="range-container">
+                                            <input type="range" class="form-range" id="mongodb_cpu_cores_range" min="2" max="32" step="2" value="4">
+                                            <div class="d-flex justify-content-between">
+                                                <span>2 هسته</span>
+                                                <span id="mongodb_cpu_cores_display">4 هسته</span>
+                                                <span>32 هسته</span>
+                                            </div>
+                                            <input type="hidden" name="cpu_cores" id="mongodb_cpu_cores" value="4">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card mb-4 bg-light">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h5 class="mb-0">قیمت ماهانه:</h5>
+                                                <h5 class="mb-0" id="mongodb_price_display">0 تومان</h5>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <button type="submit" class="btn btn-gradient btn-lg">
+                                            <i class="fas fa-database me-2"></i>
+                                            شروع سفارش
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- بخش تعرفه‌ها -->
+<section id="pricing" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">تعرفه‌های ما</h2>
+            <p class="lead text-muted">پکیج‌های آماده برای نیازهای مختلف</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card pricing-card pricing-basic h-100">
+                    <div class="pricing-header text-center">
+                        <h3>پایه</h3>
+                        <h2 class="display-5 fw-bold">۱۹۰,۰۰۰</h2>
+                        <p>تومان / ماهانه</p>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush mb-4">
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> MariaDB 10.6</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> 20 GB فضای ذخیره‌سازی</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> 2 GB حافظه</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> 1 هسته پردازنده</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> بک‌آپ روزانه</li>
+                            <li class="list-group-item"><i class="fas fa-times text-danger me-2"></i> بدون تکرار</li>
+                            <li class="list-group-item"><i class="fas fa-times text-danger me-2"></i> بدون مانیتورینگ پیشرفته</li>
+                        </ul>
+                        <div class="d-grid">
+                            <a href="{{ url_for('login') }}?package=basic" class="btn btn-outline-success btn-lg">انتخاب</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card pricing-card pricing-pro h-100">
+                    <div class="pricing-header text-center">
+                        <h3>حرفه‌ای</h3>
+                        <h2 class="display-5 fw-bold">۴۵۰,۰۰۰</h2>
+                        <p>تومان / ماهانه</p>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush mb-4">
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> MariaDB 10.11 یا MongoDB 7.0</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> 50 GB فضای ذخیره‌سازی</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> 4 GB حافظه</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> 2 هسته پردازنده</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> بک‌آپ روزانه</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> تکرار دوتایی</li>
+                            <li class="list-group-item"><i class="fas fa-times text-danger me-2"></i> بدون مانیتورینگ پیشرفته</li>
+                        </ul>
+                        <div class="d-grid">
+                            <a href="{{ url_for('login') }}?package=pro" class="btn btn-outline-primary btn-lg">انتخاب</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card pricing-card pricing-enterprise h-100">
+                    <div class="pricing-header text-center">
+                        <h3>سازمانی</h3>
+                        <h2 class="display-5 fw-bold">۹۵۰,۰۰۰</h2>
+                        <p>تومان / ماهانه</p>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush mb-4">
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> MariaDB 10.11 یا MongoDB 7.0</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> 100 GB فضای ذخیره‌سازی</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> 8 GB حافظه</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> 4 هسته پردازنده</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> بک‌آپ ساعتی</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> تکرار سه‌تایی</li>
+                            <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> مانیتورینگ پیشرفته</li>
+                        </ul>
+                        <div class="d-grid">
+                            <a href="{{ url_for('login') }}?package=enterprise" class="btn btn-outline-purple btn-lg">انتخاب</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- بخش مشتریان -->
+<section class="clients-section bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">مشتریان ما</h2>
+            <p class="lead text-muted">شرکت‌هایی که به ما اعتماد کرده‌اند</p>
+        </div>
+        
+        <div class="row align-items-center justify-content-center">
+            <div class="col-6 col-md-2 mb-4 mb-md-0">
+                <img src="{{ url_for('static', filename='img/client1.png') }}" alt="Client 1" class="img-fluid client-logo">
+            </div>
+            <div class="col-6 col-md-2 mb-4 mb-md-0">
+                <img src="{{ url_for('static', filename='img/client2.png') }}" alt="Client 2" class="img-fluid client-logo">
+            </div>
+            <div class="col-6 col-md-2 mb-4 mb-md-0">
+                <img src="{{ url_for('static', filename='img/client3.png') }}" alt="Client 3" class="img-fluid client-logo">
+            </div>
+            <div class="col-6 col-md-2 mb-4 mb-md-0">
+                <img src="{{ url_for('static', filename='img/client4.png') }}" alt="Client 4" class="img-fluid client-logo">
+            </div>
+            <div class="col-6 col-md-2">
+                <img src="{{ url_for('static', filename='img/client5.png') }}" alt="Client 5" class="img-fluid client-logo">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- بخش تماس با ما -->
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h2 class="fw-bold">سوالی دارید؟</h2>
+                <p class="lead">با کارشناسان ما در تماس باشید</p>
+                <p>تیم پشتیبانی ما آماده پاسخگویی به سوالات شما و راهنمایی برای انتخاب بهترین پلن متناسب با نیازهای شماست.</p>
+                
+                <div class="d-flex align-items-center mb-3">
+                    <div class="me-3 text-primary">
+                        <i class="fas fa-phone fa-2x"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">تلفن تماس</h5>
+                        <p class="mb-0">۰۲۱-۸۸۷۶۵۴۳۲</p>
+                    </div>
+                </div>
+                
+                <div class="d-flex align-items-center mb-3">
+                    <div class="me-3 text-primary">
+                        <i class="fas fa-envelope fa-2x"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">ایمیل</h5>
+                        <p class="mb-0">info@clouddb.ir</p>
+                    </div>
+                </div>
+                
+                <div class="d-flex align-items-center">
+                    <div class="me-3 text-primary">
+                        <i class="fas fa-map-marker-alt fa-2x"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">آدرس</h5>
+                        <p class="mb-0">تهران، خیابان ولیعصر، برج فناوری، طبقه ۱۲</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h4 class="mb-4">ارسال پیام</h4>
+                        <form>
+                            <div class="mb-3">
+                                <label for="name" class="form-label">نام و نام خانوادگی</label>
+                                <input type="text" class="form-control" id="name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">ایمیل</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="subject" class="form-label">موضوع</label>
+                                <input type="text" class="form-control" id="subject">
+                            </div>
+                            <div class="mb-3">
+                                <label for="message" class="form-label">پیام</label>
+                                <textarea class="form-control" id="message" rows="4" required></textarea>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-gradient">ارسال پیام</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- فوتر -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 mb-4 mb-lg-0">
+                <h5 class="footer-heading">درباره ما</h5>
+                <p>سامانه پایگاه داده ابری، ارائه‌دهنده خدمات پایگاه داده ابری با بالاترین کیفیت و امنیت در ایران است. هدف ما ارائه راهکارهای ساده و قدرتمند برای نیازهای داده‌ای کسب‌وکارهای ایرانی است.</p>
+                <div class="mt-3">
+                    <a href="#" class="footer-link me-3"><i class="fab fa-twitter fa-lg"></i></a>
+                    <a href="#" class="footer-link me-3"><i class="fab fa-linkedin fa-lg"></i></a>
+                    <a href="#" class="footer-link me-3"><i class="fab fa-instagram fa-lg"></i></a>
+                    <a href="#" class="footer-link"><i class="fab fa-telegram fa-lg"></i></a>
+                </div>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                <h5 class="footer-heading">خدمات</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="#" class="footer-link">MariaDB</a></li>
+                    <li class="mb-2"><a href="#" class="footer-link">MongoDB</a></li>
+                    <li class="mb-2"><a href="#" class="footer-link">بک‌آپ و بازیابی</a></li>
+                    <li class="mb-2"><a href="#" class="footer-link">مانیتورینگ</a></li>
+                    <li><a href="#" class="footer-link">مشاوره فنی</a></li>
+                </ul>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                <h5 class="footer-heading">لینک‌های مفید</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="#" class="footer-link">صفحه اصلی</a></li>
+                    <li class="mb-2"><a href="#" class="footer-link">درباره ما</a></li>
+                    <li class="mb-2"><a href="#" class="footer-link">تعرفه‌ها</a></li>
+                    <li class="mb-2"><a href="#" class="footer-link">وبلاگ</a></li>
+                    <li><a href="#" class="footer-link">تماس با ما</a></li>
+                </ul>
+            </div>
+            
+            <div class="col-lg-4 col-md-4">
+                <h5 class="footer-heading">خبرنامه</h5>
+                <p>برای دریافت آخرین اخبار و تخفیف‌های ویژه در خبرنامه ما عضو شوید.</p>
+                <form class="mt-3">
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control" placeholder="ایمیل خود را وارد کنید" required>
+                        <button class="btn btn-primary" type="submit">عضویت</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <hr class="mt-4 mb-3" style="border-color: rgba(255,255,255,0.1);">
+        
+        <div class="row align-items-center">
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                <p class="mb-0">&copy; ۱۴۰۲ سامانه پایگاه داده ابری. تمامی حقوق محفوظ است.</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                <a href="#" class="footer-link me-3">شرایط استفاده</a>
+                <a href="#" class="footer-link">حریم خصوصی</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- دکمه بازگشت به بالا -->
+<a href="#" class="back-to-top">
+    <i class="fas fa-arrow-up"></i>
+</a>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // تنظیم اسلایدرهای MariaDB
+    document.getElementById('mariadb_volume_size_range').addEventListener('input', function() {
+        document.getElementById('mariadb_volume_size_display').textContent = this.value + ' GB';
+        document.getElementById('mariadb_volume_size').value = this.value;
+        updateMariaDBPrice();
+    });
+    
+    document.getElementById('mariadb_memory_range').addEventListener('input', function() {
+        document.getElementById('mariadb_memory_display').textContent = this.value + ' GB';
+        document.getElementById('mariadb_memory').value = this.value;
+        updateMariaDBPrice();
+    });
+    
+    document.getElementById('mariadb_cpu_cores_range').addEventListener('input', function() {
+        document.getElementById('mariadb_cpu_cores_display').textContent = this.value + ' هسته';
+        document.getElementById('mariadb_cpu_cores').value = this.value;
+        updateMariaDBPrice();
+    });
+    
+    document.getElementById('mariadb_version').addEventListener('change', updateMariaDBPrice);
+    
+    // تنظیم اسلایدرهای MongoDB
+    document.getElementById('mongodb_volume_size_range').addEventListener('input', function() {
+        document.getElementById('mongodb_volume_size_display').textContent = this.value + ' GB';
+        document.getElementById('mongodb_volume_size').value = this.value;
+        updateMongoDBPrice();
+    });
+    
+    document.getElementById('mongodb_memory_range').addEventListener('input', function() {
+        document.getElementById('mongodb_memory_display').textContent = this.value + ' GB';
+        document.getElementById('mongodb_memory').value = this.value;
+        updateMongoDBPrice();
+    });
+    
+    document.getElementById('mongodb_cpu_cores_range').addEventListener('input', function() {
+        document.getElementById('mongodb_cpu_cores_display').textContent = this.value + ' هسته';
+        document.getElementById('mongodb_cpu_cores').value = this.value;
+        updateMongoDBPrice();
+    });
+    
+    document.getElementById('mongodb_version').addEventListener('change', updateMongoDBPrice);
+    
+    // محاسبه قیمت MariaDB
+    function updateMariaDBPrice() {
+        const dbVersion = document.getElementById('mariadb_version').value;
+        const volumeSize = parseInt(document.getElementById('mariadb_volume_size').value);
+        const memory = parseInt(document.getElementById('mariadb_memory').value);
+        const cpuCores = parseInt(document.getElementById('mariadb_cpu_cores').value);
+        
+        // منطق قیمت‌گذاری MariaDB
+        const basePrice = dbVersion === '10.11' ? 120000 : 100000;
+        const volumePrice = volumeSize * 3000;
+        const memoryPrice = memory * 25000;
+        const cpuPrice = cpuCores * 40000;
+        
+        const price = basePrice + volumePrice + memoryPrice + cpuPrice;
+        
+        // نمایش قیمت با فرمت مناسب
+        document.getElementById('mariadb_price_display').textContent = price.toLocaleString() + ' تومان';
+    }
+    
+    // محاسبه قیمت MongoDB
+    function updateMongoDBPrice() {
+        const dbVersion = document.getElementById('mongodb_version').value;
+        const volumeSize = parseInt(document.getElementById('mongodb_volume_size').value);
+        const memory = parseInt(document.getElementById('mongodb_memory').value);
+        const cpuCores = parseInt(document.getElementById('mongodb_cpu_cores').value);
+        
+        // منطق قیمت‌گذاری MongoDB
+        const basePrice = dbVersion === '7' ? 150000 : 120000;
+        const volumePrice = volumeSize * 5000;
+        const memoryPrice = memory * 30000;
+        const cpuPrice = cpuCores * 50000;
+        
+        const price = basePrice + volumePrice + memoryPrice + cpuPrice;
+        
+        // نمایش قیمت با فرمت مناسب
+        document.getElementById('mongodb_price_display').textContent = price.toLocaleString() + ' تومان';
+    }
+    
+    // محاسبه قیمت‌های اولیه
+    updateMariaDBPrice();
+    updateMongoDBPrice();
+    
+    // انیمیشن شمارش اعداد
+    function animateCounter() {
+        const counters = document.querySelectorAll('.counter-number');
+        
+        counters.forEach(counter => {
+            const target = parseFloat(counter.getAttribute('data-count'));
+            const duration = 2000; // مدت زمان انیمیشن به میلی‌ثانیه
+            const step = target / duration * 10;
+            let current = 0;
+            
+            const updateCounter = () => {
+                if (current < target) {
+                    current += step;
+                    if (current > target) current = target;
+                    
+                    // اگر عدد اعشاری است
+                    if (target % 1 !== 0) {
+                        counter.textContent = current.toFixed(1);
+                    } else {
+                        counter.textContent = Math.floor(current);
+                    }
+                    
+                    setTimeout(updateCounter, 10);
+                }
+            };
+            
+            updateCounter();
+        });
+    }
+    
+    // دکمه بازگشت به بالا
+    const backToTopButton = document.querySelector('.back-to-top');
+    
+    window.addEventListener('scroll', () => {
+        if (window.pageYOffset > 300) {
+            backToTopButton.classList.add('show');
+        } else {
+            backToTopButton.classList.remove('show');
+        }
+    });
+    
+    backToTopButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    // اجرای انیمیشن‌ها هنگام اسکرول
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                if (entry.target.classList.contains('counter-box')) {
+                    animateCounter();
+                }
+            }
+        });
+    }, { threshold: 0.1 });
+    
+    document.querySelectorAll('.counter-box').forEach(box => {
+        observer.observe(box);
+    });
+    
+    // اجرای انیمیشن‌ها هنگام بارگذاری صفحه
+    document.addEventListener('DOMContentLoaded', function() {
+        // اگر کاربر در بخش شمارنده‌ها باشد، انیمیشن را اجرا کن
+        if (isElementInViewport(document.querySelector('.counter-box'))) {
+            animateCounter();
+        }
+    });
+    
+    function isElementInViewport(el) {
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        return (
+            rect.top >= 0 &&
+            rect.left >= 0 &&
+            rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+            rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+        );
+    }
+</script>
+{% endblock %}

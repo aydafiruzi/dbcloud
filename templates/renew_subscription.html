@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}تمدید اشتراک | سامانه پایگاه داده ابری{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">تمدید اشتراک</h4>
+                </div>
+                <div class="card-body">
+                    <h5>تمدید اشتراک پایگاه داده {{ db_order.db_name }}</h5>
+                    
+                    <div class="alert alert-info mt-3">
+                        <p>با تمدید اشتراک، پایگاه داده شما برای یک ماه دیگر فعال خواهد ماند.</p>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">اطلاعات اشتراک</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>نام پایگاه داده:</strong> {{ db_order.db_name }}</p>
+                                    <p><strong>نوع پایگاه داده:</strong> MariaDB {{ db_order.db_version }}</p>
+                                    <p><strong>وضعیت فعلی:</strong> 
+                                        <span class="badge bg-{{ 'success' if subscription.status == 'active' else 'danger' }}">
+                                            {{ {'active': 'فعال', 'expired': 'منقضی شده', 'cancelled': 'لغو شده'}[subscription.status] }}
+                                        </span>
+                                    </p>
+                                    <p><strong>تاریخ پایان فعلی:</strong> {{ subscription.end_date.strftime('%Y/%m/%d') }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>مشخصات فنی:</strong></p>
+                                    <ul>
+                                        <li>حجم: {{ db_order.volume_size }} GB</li>
+                                        <li>حافظه: {{ db_order.memory }} GB</li>
+                                        <li>CPU: {{ db_order.cpu_cores }} هسته</li>
+                                        <li>تکرار: {{ db_order.replication }}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4 border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0">اطلاعات تمدید</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>مدت تمدید:</strong> یک ماه</p>
+                                    {% if subscription.status == 'active' %}
+                                        <p><strong>تاریخ پایان جدید:</strong> {{ (subscription.end_date + datetime.timedelta(days=30)).strftime('%Y/%m/%d') }}</p>
+                                    {% else %}
+                                        <p><strong>تاریخ پایان جدید:</strong> {{ (datetime.date.today() + datetime.timedelta(days=30)).strftime('%Y/%m/%d') }}</p>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>قیمت تمدید:</strong> {{ '{:,}'.format(db_order.price_per_month) }} تومان</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-credit-card me-2"></i> پرداخت و تمدید اشتراک
+                            </button>
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary ms-2">انصراف</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

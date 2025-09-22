@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}پرداخت موفق | سامانه پایگاه داده ابری{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">پرداخت با موفقیت انجام شد</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+                </div>
+                
+                <h5 class="mb-3">پرداخت شما با موفقیت انجام شد!</h5>
+                <p>سفارش شما فعال شده و پایگاه‌های داده شما آماده استفاده هستند.</p>
+                
+                <div class="alert alert-info mb-4">
+                    <div class="row">
+                        <div class="col-md-6 text-start">
+                            <strong>شناسه پرداخت:</strong>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            {{ payment.id }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 text-start">
+                            <strong>شناسه سفارش:</strong>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            {{ payment.order.id }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 text-start">
+                            <strong>تاریخ پرداخت:</strong>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            {{ payment.created_at.strftime('%Y/%m/%d %H:%M:%S') }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 text-start">
+                            <strong>مبلغ پرداختی:</strong>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            {{ '{:,}'.format(payment.amount) }} تومان
+                        </div>
+                    </div>
+                    {% if payment.transaction_id %}
+                    <div class="row">
+                        <div class="col-md-6 text-start">
+                            <strong>شناسه تراکنش:</strong>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            {{ payment.transaction_id }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="alert alert-success mb-4">
+                    <h6>پایگاه‌های داده شما:</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>نام پایگاه داده</th>
+                                    <th>آدرس دسترسی</th>
+                                    <th>اشتراک تا تاریخ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for db_order in payment.order.database_orders %}
+                                <tr>
+                                    <td>{{ db_order.db_name }}</td>
+                                    <td>{{ db_order.access_url }}</td>
+                                    <td>
+                                        {% for subscription in db_order.subscriptions %}
+                                            {{ subscription.end_date.strftime('%Y/%m/%d') }}
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <p>می‌توانید از طریق داشبورد به جزئیات پایگاه‌های داده خود دسترسی داشته باشید.</p>
+                
+                <div class="mt-4">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">بازگشت به داشبورد</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

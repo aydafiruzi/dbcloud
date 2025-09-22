@@ -1,0 +1,10 @@
+# requirements-dev.txt
+# Development dependencies
+-r requirements.txt
+
+# Debugging & Development
+Flask-DebugToolbar==0.13.1
+debugpy==1.6.7
+black==23.7.0
+flake8==6.0.0
+isort==5.12.0

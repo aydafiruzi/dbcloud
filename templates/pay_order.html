@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}پرداخت سفارش | سامانه پایگاه داده ابری{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">پرداخت سفارش</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5>اطلاعات سفارش</h5>
+                    <p>لطفاً اطلاعات سفارش خود را بررسی کرده و سپس پرداخت را انجام دهید.</p>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>مشخصات سفارش</h6>
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                شناسه سفارش
+                                <span class="badge bg-primary rounded-pill">{{ order.id }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                تاریخ سفارش
+                                <span>{{ order.created_at.strftime('%Y/%m/%d %H:%M') }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                وضعیت
+                                <span class="badge bg-{{ 'success' if order.status == 'active' else 'warning' if order.status == 'pending' else 'danger' }}">
+                                    {{ {'active': 'فعال', 'pending': 'در انتظار', 'cancelled': 'لغو شده'}[order.status] }}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6>اطلاعات پرداخت</h6>
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                مبلغ قابل پرداخت
+                                <span class="badge bg-success rounded-pill">{{ '{:,}'.format(payment.amount) }} تومان</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                وضعیت پرداخت
+                                <span class="badge bg-{{ 'success' if payment.status == 'completed' else 'warning' if payment.status == 'pending' else 'danger' }}">
+                                    {{ {'completed': 'پرداخت شده', 'pending': 'در انتظار پرداخت', 'failed': 'ناموفق'}[payment.status] }}
+                                </span>
+                            </li>
+                            {% if payment.transaction_id %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                شناسه تراکنش
+                                <span>{{ payment.transaction_id }}</span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+                
+                <h6>پایگاه‌های داده سفارش داده شده</h6>
+                <div class="table-responsive mb-4">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>نام پایگاه داده</th>
+                                <th>نسخه</th>
+                                <th>حجم (GB)</th>
+                                <th>حافظه (GB)</th>
+                                <th>CPU</th>
+                                <th>تکرار</th>
+                                <th>قیمت ماهانه</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for db_order in order.database_orders %}
+                            <tr>
+                                <td>{{ db_order.db_name }}</td>
+                                <td>{{ db_order.db_version }}</td>
+                                <td>{{ db_order.volume_size }}</td>
+                                <td>{{ db_order.memory }}</td>
+                                <td>{{ db_order.cpu_cores }}</td>
+                                <td>{{ db_order.replication }}</td>
+                                <td>{{ '{:,}'.format(db_order.price_per_month) }} تومان</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="alert alert-warning mb-4">
+                    <h6>توجه:</h6>
+                    <ul>
+                        <li>پس از پرداخت، پایگاه‌های داده شما بلافاصله فعال خواهند شد.</li>
+                        <li>اشتراک شما به مدت یک ماه فعال خواهد بود.</li>
+                        <li>قبل از اتمام اشتراک، می‌توانید آن را تمدید کنید.</li>
+                    </ul>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card border-info mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">اطلاعات کارت</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST" action="{{ url_for('pay_order', order_id=order.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">شماره کارت</label>
+                                            <input type="text" class="form-control" placeholder="XXXX-XXXX-XXXX-XXXX" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">نام دارنده کارت</label>
+                                            <input type="text" class="form-control" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label">تاریخ انقضا (ماه/سال)</label>
+                                            <input type="text" class="form-control" placeholder="MM/YY" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">CVV2</label>
+                                            <input type="text" class="form-control" placeholder="123" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">رمز دوم</label>
+                                            <input type="password" class="form-control" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-danger">
+                                        <strong>توجه:</strong> این یک صفحه پرداخت شبیه‌سازی شده است و برای آموزش استفاده می‌شود. لطفاً اطلاعات واقعی کارت خود را وارد نکنید.
+                                    </div>
+                                    
+                                    <div class="d-grid gap-2">
+                                        <button type="submit" class="btn btn-success btn-lg">
+                                            <i class="fas fa-credit-card me-2"></i>
+                                            پرداخت {{ '{:,}'.format(payment.amount) }} تومان
+                                        </button>
+                                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">انصراف و بازگشت به داشبورد</a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

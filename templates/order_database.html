@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}سفارش پایگاه داده | سامانه پایگاه داده ابری{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">سفارش پایگاه داده جدید</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="orderForm">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        <!-- انتخاب نوع پایگاه داده -->
+                        <div class="mb-4">
+                            <label class="form-label">نوع پایگاه داده:</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card mb-3 db-type-card" data-db-type="mariadb">
+                                        <div class="card-body text-center">
+                                            <input type="radio" name="db_type" value="mariadb" id="mariadb" class="d-none" checked>
+                                            <label for="mariadb" class="d-block">
+                                                <img src="{{ url_for('static', filename='img/mariadb-logo.png') }}" alt="MariaDB" class="img-fluid mb-2" style="max-height: 60px;">
+                                                <h5>MariaDB</h5>
+                                                <p class="text-muted small">پایگاه داده رابطه‌ای SQL</p>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card mb-3 db-type-card" data-db-type="mongodb">
+                                        <div class="card-body text-center">
+                                            <input type="radio" name="db_type" value="mongodb" id="mongodb" class="d-none">
+                                            <label for="mongodb" class="d-block">
+                                                <img src="{{ url_for('static', filename='img/mongodb-logo.png') }}" alt="MongoDB" class="img-fluid mb-2" style="max-height: 60px;">
+                                                <h5>MongoDB</h5>
+                                                <p class="text-muted small">پایگاه داده سند‌گرا NoSQL</p>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- انتخاب نسخه پایگاه داده (دینامیک بر اساس نوع) -->
+                        <div class="mb-4">
+                            <label for="db_version" class="form-label">نسخه پایگاه داده:</label>
+                            
+                            <!-- نسخه‌های MariaDB -->
+                            <select class="form-select db-version mariadb-versions" name="db_version" id="mariadb_version">
+                                <option value="10.5">MariaDB 10.5</option>
+                                <option value="10.6" selected>MariaDB 10.6</option>
+                                <option value="10.11">MariaDB 10.11</option>
+                            </select>
+                            
+                            <!-- نسخه‌های MongoDB -->
+                            <select class="form-select db-version mongodb-versions" name="db_version" id="mongodb_version" style="display: none;">
+                                <option value="6">MongoDB 6.0</option>
+                                <option value="7" selected>MongoDB 7.0</option>
+                            </select>
+                        </div>
+                        
+                        <!-- نام پایگاه داده -->
+                        <div class="mb-4">
+                            <label for="db_name" class="form-label">نام پایگاه داده:</label>
+                            <input type="text" class="form-control" id="db_name" name="db_name" required>
+                            <div class="form-text text-muted">نام پایگاه داده باید شامل حروف انگلیسی، اعداد و خط زیر (_) باشد.</div>
+                        </div>
+                        
+                        <!-- انتخاب منابع -->
+                        <div class="mb-4">
+                            <label class="form-label">حجم ذخیره‌سازی (GB):</label>
+                            <div class="range-container">
+                                <input type="range" class="form-range" id="volume_size_range" min="10" max="500" step="10" value="50">
+                                <div class="d-flex justify-content-between">
+                                    <span>10 GB</span>
+                                    <span id="volume_size_display">50 GB</span>
+                                    <span>500 GB</span>
+                                </div>
+                                <input type="hidden" name="volume_size" id="volume_size" value="50">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">حافظه (RAM):</label>
+                            <div class="range-container">
+                                <input type="range" class="form-range" id="memory_range" min="1" max="64" step="1" value="4">
+                                <div class="d-flex justify-content-between">
+                                    <span>1 GB</span>
+                                    <span id="memory_display">4 GB</span>
+                                    <span>64 GB</span>
+                                </div>
+                                <input type="hidden" name="memory" id="memory" value="4">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">تعداد هسته‌های پردازنده (vCPU):</label>
+                            <div class="range-container">
+                                <input type="range" class="form-range" id="cpu_cores_range" min="1" max="16" step="1" value="2">
+                                <div class="d-flex justify-content-between">
+                                    <span>1 هسته</span>
+                                    <span id="cpu_cores_display">2 هسته</span>
+                                    <span>16 هسته</span>
+                                </div>
+                                <input type="hidden" name="cpu_cores" id="cpu_cores" value="2">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">تعداد نسخه‌های تکراری:</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="replication" id="replication1" value="1" checked>
+                                <label class="btn btn-outline-primary" for="replication1">1 (بدون تکرار)</label>
+                                
+                                <input type="radio" class="btn-check" name="replication" id="replication2" value="2">
+                                <label class="btn btn-outline-primary" for="replication2">2 (تکرار دوتایی)</label>
+                                
+                                <input type="radio" class="btn-check" name="replication" id="replication3" value="3">
+                                <label class="btn btn-outline-primary" for="replication3">3 (تکرار سه‌تایی)</label>
+                            </div>
+                        </div>
+                        
+                        <!-- محاسبه قیمت -->
+                        <div class="card mb-4 bg-light">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">قیمت ماهانه:</h5>
+                                    <h5 class="mb-0" id="price_display">0 تومان</h5>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">ثبت سفارش</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // انتخاب نوع پایگاه داده
+    document.querySelectorAll('.db-type-card').forEach(card => {
+        card.addEventListener('click', function() {
+            // فعال‌سازی کارت انتخاب شده
+            document.querySelectorAll('.db-type-card').forEach(c => c.classList.remove('border-primary'));
+            this.classList.add('border-primary');
+            
+            // انتخاب رادیو باتن مربوطه
+            const dbType = this.dataset.dbType;
+            document.getElementById(dbType).checked = true;
+            
+            // نمایش نسخه‌های مربوط به نوع پایگاه داده
+            document.querySelectorAll('.db-version').forEach(select => select.style.display = 'none');
+            document.querySelector(`.${dbType}-versions`).style.display = 'block';
+            
+            // به‌روزرسانی قیمت
+            updatePrice();
+        });
+    });
+    
+    // به‌روزرسانی نمایش مقادیر اسلایدرها
+    document.getElementById('volume_size_range').addEventListener('input', function() {
+        document.getElementById('volume_size_display').textContent = this.value + ' GB';
+        document.getElementById('volume_size').value = this.value;
+        updatePrice();
+    });
+    
+    document.getElementById('memory_range').addEventListener('input', function() {
+        document.getElementById('memory_display').textContent = this.value + ' GB';
+        document.getElementById('memory').value = this.value;
+        updatePrice();
+    });
+    
+    document.getElementById('cpu_cores_range').addEventListener('input', function() {
+        document.getElementById('cpu_cores_display').textContent = this.value + ' هسته';
+        document.getElementById('cpu_cores').value = this.value;
+        updatePrice();
+    });
+    
+    // به‌روزرسانی قیمت با تغییر هر پارامتر
+    document.querySelectorAll('input[name="replication"]').forEach(radio => {
+        radio.addEventListener('change', updatePrice);
+    });
+    
+    document.querySelectorAll('.db-version').forEach(select => {
+        select.addEventListener('change', updatePrice);
+    });
+    
+    // فانکشن محاسبه قیمت
+    function updatePrice() {
+        const dbType = document.querySelector('input[name="db_type"]:checked').value;
+        const dbVersion = dbType === 'mariadb' 
+            ? document.getElementById('mariadb_version').value 
+            : document.getElementById('mongodb_version').value;
+        const volumeSize = parseInt(document.getElementById('volume_size').value);
+        const memory = parseInt(document.getElementById('memory').value);
+        const cpuCores = parseInt(document.getElementById('cpu_cores').value);
+        const replication = parseInt(document.querySelector('input[name="replication"]:checked').value);
+        
+        let price = 0;
+        
+        if (dbType === 'mariadb') {
+            // منطق قیمت‌گذاری MariaDB
+            const basePrice = dbVersion === '10.11' ? 120000 : 100000;
+            const volumePrice = volumeSize * 3000;
+            const memoryPrice = memory * 25000;
+            const cpuPrice = cpuCores * 40000;
+            
+            price = (basePrice + volumePrice + memoryPrice + cpuPrice) * replication;
+        } else {
+            // منطق قیمت‌گذاری MongoDB
+            const basePrice = dbVersion === '7' ? 150000 : 120000;
+            const volumePrice = volumeSize * 5000;
+            const memoryPrice = memory * 30000;
+            const cpuPrice = cpuCores * 50000;
+            
+            price = (basePrice + volumePrice + memoryPrice + cpuPrice) * replication;
+        }
+        
+        // نمایش قیمت با فرمت مناسب
+        document.getElementById('price_display').textContent = price.toLocaleString() + ' تومان';
+    }
+    
+    // محاسبه قیمت اولیه
+    updatePrice();
+    
+    // فعال‌سازی کارت MariaDB به صورت پیش‌فرض
+    document.querySelector('.db-type-card[data-db-type="mariadb"]').classList.add('border-primary');
+</script>
+{% endblock %}
